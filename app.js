@@ -1,4 +1,5 @@
 // app.js
+require("dotenv").config()
 const express = require("express");
 const session = require("express-session");
 const path = require("path");
@@ -6,8 +7,10 @@ const connectDB = require("./config/db");
 
 const app = express();
 
+// ----- Config -----
 const PORT = process.env.PORT || 3000;
 
+// But ideally set: SESSION_SECRET and MONGO_URI in .env
 const SESSION_SECRET = process.env.SESSION_SECRET || "elearningsecret";
 
 // ----- Connect DB -----

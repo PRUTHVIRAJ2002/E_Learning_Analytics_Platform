@@ -1,10 +1,11 @@
 // config/db.js
+require("dotenv").config()
 const mongoose = require('mongoose');
 
 const connectDB = async () => {
   try {
     // Local MongoDB (agar MongoDB Compass ya locally install hai)
-    const conn = await mongoose.connect('mongodb+srv://admin_db_user:JHpfBqEApYBjPNtP@elearning.rvbgnza.mongodb.net/?appName=ELearning', {
+    const conn = await mongoose.connect(process.env.MONGO_URI, {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });
