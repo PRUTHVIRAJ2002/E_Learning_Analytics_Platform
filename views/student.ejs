@@ -1,0 +1,67 @@
+<%- include("partials/header") %>
+
+<div class="container mt-4">
+
+  <h2 class="mb-4">Student Management</h2>
+
+  <!-- Add Student Form -->
+  <div class="card p-3 mb-4 shadow">
+    <h5>Add New Student</h5>
+
+    <form action="/students/add" method="POST" class="row g-3">
+      <div class="col-md-4">
+        <input type="text" name="name" placeholder="Student Name" class="form-control" required>
+      </div>
+
+      <div class="col-md-4">
+        <input type="email" name="email" placeholder="Email" class="form-control" required>
+      </div>
+
+      <div class="col-md-2">
+        <input type="number" name="progress" placeholder="Progress (%)" class="form-control" min="0" max="100" required>
+      </div>
+
+      <div class="col-md-2">
+        <button class="btn btn-success w-100">Add</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Student Table -->
+  <div class="card p-3 shadow">
+    <h5 class="mb-3">All Students</h5>
+
+    <table class="table table-bordered">
+      <tr class="table-primary">
+        <th>Name</th>
+        <th>Email</th>
+        <th>Progress</th>
+        <th>Actions</th>
+      </tr>
+
+      <% (students || []).forEach(student => { %>
+        <tr>
+          <td><%= student.name %></td>
+          <td><%= student.email %></td>
+          <td><%= student.progress %> %</td>
+
+          <td>
+            <a href="/students/<%= student._id %>/update" class="btn btn-warning btn-sm">Update</a>
+
+            <form action="/students/<%= student._id %>/delete" method="POST" style="display:inline;">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+
+            <!-- ✅ NEW BUTTON -->
+            <a href="/students/<%= student._id %>/report" class="btn btn-info btn-sm">
+              Show individual report
+            </a>
+          </td>
+        </tr>
+      <% }) %>
+    </table>
+  </div>
+
+</div>
+
+<%- include("partials/footer") %>

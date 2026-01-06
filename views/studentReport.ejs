@@ -1,0 +1,130 @@
+<%- include("partials/header") %>
+
+
+<div class="container mt-4 fade-in">
+
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <div>
+      <h2 class="mb-1" id="pageTitle">Individual Report</h2>
+      <p class="text-muted mb-0">Student-wise dashboard + downloadable CSV.</p>
+    </div>
+
+    <a id="downloadBtn" class="btn btn-success" href="#">
+      Download CSV Report
+    </a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-lg-8">
+      <div class="card p-3 shadow">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h5 class="mb-0">Progress</h5>
+        </div>
+        <div style="height:320px;">
+          <canvas id="chartProgress"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card p-3 shadow">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h5 class="mb-0">Risk</h5>
+        </div>
+        <div style="height:320px;">
+          <canvas id="chartRisk"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card p-3 shadow">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h5 class="mb-0">Weekly Activity</h5>
+        </div>
+        <div style="height:280px;">
+          <canvas id="chartWeekly"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- SAFE JSON ONLY -->
+<script type="application/json" id="student-json"><%- JSON.stringify(student || {}) %></script>
+<script type="application/json" id="report-json"><%- JSON.stringify(report || {}) %></script>
+
+<script>
+(function () {
+  const student = JSON.parse(document.getElementById("student-json").textContent || "{}");
+  const report = JSON.parse(document.getElementById("report-json").textContent || "{}");
+
+  // Title + download link (NO EJS inside href)
+  const pageTitle = document.getElementById("pageTitle");
+  if (pageTitle && student.name) pageTitle.textContent = student.name + " — Individual Report";
+
+  const downloadBtn = document.getElementById("downloadBtn");
+  if (downloadBtn && student._id) downloadBtn.href = "/students/" + student._id + "/report/download";
+
+  if (!window.Chart) return;
+
+  // Dark chart defaults (white labels)
+  Chart.defaults.color = "rgba(255,255,255,0.92)";
+  Chart.defaults.borderColor = "rgba(255,255,255,0.10)";
+  Chart.defaults.font.family = "'Josefin Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+
+  // Progress bar
+  const bar = document.getElementById("chartProgress");
+  if (bar) {
+    new Chart(bar, {
+      type: "bar",
+      data: {
+        labels: [report.name || "Student"],
+        datasets: [{ label: "Progress (%)", data: [Number(report.progress || 0)], borderWidth: 1 }]
+      },
+      options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+    });
+  }
+
+  // Risk donut
+  const donut = document.getElementById("chartRisk");
+  if (donut) {
+    const r = report.risk || "On Track";
+    const counts = {
+      "On Track": r === "On Track" ? 1 : 0,
+      "At Risk": r === "At Risk" ? 1 : 0,
+      "Critical": r === "Critical" ? 1 : 0
+    };
+
+    new Chart(donut, {
+      type: "doughnut",
+      data: {
+        labels: ["On Track", "At Risk", "Critical"],
+        datasets: [{
+          data: [counts["On Track"], counts["At Risk"], counts["Critical"]],
+          backgroundColor: ["rgba(46,229,157,0.85)","rgba(255,176,32,0.85)","rgba(255,77,109,0.85)"],
+          borderColor: "rgba(255,255,255,0.12)",
+          borderWidth: 1
+        }]
+      },
+      options: { maintainAspectRatio: false, cutout: "70%", plugins: { legend: { position: "bottom" } } }
+    });
+  }
+
+  // Weekly line
+  const line = document.getElementById("chartWeekly");
+  if (line) {
+    const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    const weekly = Array.isArray(report.dailyActivity) ? report.dailyActivity : [0,0,0,0,0,0,0];
+
+    new Chart(line, {
+      type: "line",
+      data: { labels: days, datasets: [{ label: "Total Activity", data: weekly, tension: 0.35, fill: true }] },
+      options: { maintainAspectRatio: false }
+    });
+  }
+})();
+</script>
+
+<%- include("partials/footer") %>

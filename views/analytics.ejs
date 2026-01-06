@@ -1,0 +1,292 @@
+<%- include("partials/header") %>
+
+<div class="container mt-4">
+
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <div>
+      <h2 class="mb-1">Student Analytics Dashboard</h2>
+    </div>
+
+    <a href="/analytics/download" class="btn btn-success">
+      Download CSV Report
+    </a>
+  </div>
+
+  <!-- Charts -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-8">
+      <div class="card p-3 shadow">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2">
+          <h5 class="mb-0">Progress by Student</h5>
+        </div>
+        <div style="height:320px;">
+          <canvas id="chartProgress"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card p-3 shadow">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h5 class="mb-0">Risk Split</h5>
+        </div>
+        <div style="height:320px;">
+          <canvas id="chartRisk"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card p-3 shadow">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h5 class="mb-0">Weekly Activity (Total)</h5>
+        </div>
+        <div style="height:280px;">
+          <canvas id="chartWeekly"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card p-3 shadow">
+
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <h5 class="mb-0">Student Report Table</h5>
+
+      <div class="position-relative" style="min-width: 260px; max-width: 360px; width: 100%;">
+        <input
+          id="studentSearch"
+          type="text"
+          class="form-control"
+          placeholder="Search by name..."
+          autocomplete="off"
+          style="padding-right: 42px;"
+        />
+
+        <button
+          id="clearSearch"
+          type="button"
+          aria-label="Clear search"
+          style="
+            position:absolute;
+            right:10px;
+            top:50%;
+            transform:translateY(-50%);
+            border:none;
+            background:transparent;
+            color:#ffffff;
+            font-size:18px;
+            line-height:1;
+            cursor:pointer;
+            display:none;
+            opacity:0.85;
+          "
+        >
+          ×
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle">
+        <thead>
+          <tr class="table-info">
+            <th>Name</th>
+            <th>Progress</th>
+            <th>Risk Status</th>
+            <th>Weekly Activity</th>
+          </tr>
+        </thead>
+
+        <tbody id="reportBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script type="application/json" id="analytics-json"><%- JSON.stringify(data || []) %></script>
+
+<script>
+(function () {
+  let rows = [];
+  try {
+    rows = JSON.parse(document.getElementById("analytics-json").textContent || "[]");
+  } catch (e) {
+    console.error("JSON parse error:", e);
+    rows = [];
+  }
+
+  const allRows = Array.isArray(rows) ? rows : [];
+
+  function renderTable(list) {
+    const tbody = document.getElementById("reportBody");
+    if (!tbody) return;
+
+    tbody.innerHTML = "";
+
+    list.forEach((d) => {
+      const name = d?.name ?? "N/A";
+      const progressVal = (d?.progress != null) ? d.progress : 0;
+      const risk = d?.risk ?? "N/A";
+
+      const dailyActivity = Array.isArray(d?.dailyActivity) ? d.dailyActivity : [0,0,0,0,0,0,0];
+
+      let riskHTML = `<span style="font-weight:bold;">${risk}</span>`;
+      if (risk === "On Track") riskHTML = `<span class="badge-good">On Track</span>`;
+      else if (risk === "At Risk") riskHTML = `<span class="badge-warn">At Risk</span>`;
+      else if (risk === "Critical") riskHTML = `<span class="badge-bad">Critical</span>`;
+
+      let chips = "";
+      dailyActivity.forEach((a) => {
+        let color = "lightgreen";
+        if (a > 7) color = "green";
+        else if (a > 4) color = "yellow";
+        else color = "orange";
+
+        chips += `<span style="padding:6px; margin:2px; border-radius:4px; display:inline-block; background-color:${color}">${a}</span>`;
+      });
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${name}</td>
+        <td>${progressVal} %</td>
+        <td>${riskHTML}</td>
+        <td>${chips || "No Activity"}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    if (!list || list.length === 0) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="4" class="text-muted text-center">No matching student found</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+
+  renderTable(allRows);
+
+  const searchInput = document.getElementById("studentSearch");
+  const clearBtn = document.getElementById("clearSearch");
+
+  function applySearch() {
+    const q = (searchInput?.value || "").trim().toLowerCase();
+    if (clearBtn) clearBtn.style.display = q.length ? "block" : "none";
+
+    if (!q) {
+      renderTable(allRows);
+      return;
+    }
+
+    const filtered = allRows.filter((s) => String(s?.name || "").toLowerCase().includes(q));
+    renderTable(filtered);
+  }
+
+  if (searchInput) searchInput.addEventListener("input", applySearch);
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      if (searchInput) searchInput.value = "";
+      clearBtn.style.display = "none";
+      renderTable(allRows);
+      if (searchInput) searchInput.focus();
+    });
+  }
+
+  // -------------------------
+  // ✅ CHART TEXT → WHITE ONLY
+  // -------------------------
+  const names = allRows.map(s => s?.name || "N/A");
+  const progress = allRows.map(s => Number(s?.progress || 0));
+
+  const riskCounts = { "On Track": 0, "At Risk": 0, "Critical": 0 };
+  allRows.forEach(s => {
+    const r = s?.risk || "On Track";
+    if (riskCounts[r] == null) riskCounts[r] = 0;
+    riskCounts[r]++;
+  });
+
+  const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const weekly = [0,0,0,0,0,0,0];
+  allRows.forEach(s => {
+    const arr = Array.isArray(s?.dailyActivity) ? s.dailyActivity : [0,0,0,0,0,0,0];
+    for (let i=0; i<7; i++) weekly[i] += Number(arr[i] || 0);
+  });
+
+  if (window.Chart) {
+    // ✅ Global default text color = WHITE
+    Chart.defaults.color = "rgba(255,255,255,0.92)";
+    Chart.defaults.borderColor = "rgba(255,255,255,0.12)";
+
+    const whiteTicks = { color: "rgba(255,255,255,0.92)" };
+    const whiteLegend = { labels: { color: "rgba(255,255,255,0.92)" } };
+    const softGrid = { color: "rgba(255,255,255,0.08)" };
+
+    // Bar
+    const bar = document.getElementById("chartProgress");
+    if (bar) {
+      new Chart(bar, {
+        type: "bar",
+        data: {
+          labels: names,
+          datasets: [{ label: "Progress (%)", data: progress, borderWidth: 1 }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: whiteLegend },
+          scales: {
+            x: { ticks: whiteTicks, grid: { display:false } },
+            y: { ticks: whiteTicks, grid: softGrid, min: 0, max: 100 }
+          }
+        }
+      });
+    }
+
+    // Doughnut
+    const donut = document.getElementById("chartRisk");
+    if (donut) {
+      new Chart(donut, {
+        type: "doughnut",
+        data: {
+          labels: ["On Track","At Risk","Critical"],
+          datasets: [{
+            data: [
+              riskCounts["On Track"] || 0,
+              riskCounts["At Risk"] || 0,
+              riskCounts["Critical"] || 0
+            ]
+          }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          cutout: "65%",
+          plugins: { legend: whiteLegend }
+        }
+      });
+    }
+
+    // Line
+    const line = document.getElementById("chartWeekly");
+    if (line) {
+      new Chart(line, {
+        type: "line",
+        data: {
+          labels: days,
+          datasets: [{ label: "Total Activity", data: weekly, tension: 0.35, fill: true }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          plugins: { legend: whiteLegend },
+          scales: {
+            x: { ticks: whiteTicks, grid: { display:false } },
+            y: { ticks: whiteTicks, grid: softGrid }
+          }
+        }
+      });
+    }
+  }
+})();
+</script>
+
+<%- include("partials/footer") %>

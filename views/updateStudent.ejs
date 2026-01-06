@@ -1,0 +1,43 @@
+<%- include("partials/header") %>
+
+<div class="container mt-4 fade-in">
+
+  <div class="card p-3 shadow">
+    <h5 class="mb-3">Update Student</h5>
+
+    <form action="/students/<%= student._id %>/update" method="POST" class="row g-3">
+
+      <div class="col-md-4">
+        <label class="form-label text-muted">Student Name</label>
+        <input type="text" name="name" value="<%= student.name %>" class="form-control" required>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label text-muted">Email</label>
+        <input type="email" name="email" value="<%= student.email %>" class="form-control" required>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label text-muted">Progress (%)</label>
+        <input
+          type="number"
+          name="progress"
+          value="<%= student.progress %>"
+          class="form-control"
+          min="0"
+          max="100"
+          required
+        >
+      </div>
+
+      <div class="col-12 d-flex gap-2">
+        <button class="btn btn-success">Update</button>
+        <a href="/students" class="btn btn-secondary">Back</a>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+
+<%- include("partials/footer") %>

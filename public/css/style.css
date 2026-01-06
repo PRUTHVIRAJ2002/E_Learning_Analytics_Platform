@@ -1,0 +1,360 @@
+/* =========================================================
+   GLOBAL DARK THEME (Black • Gray • Blue) — NO WHITE ANYWHERE
+   Apply to: login, signup, home, students, analytics, dashboard
+========================================================= */
+
+:root{
+  --bg0:#070A12;      /* deep black-blue */
+  --bg1:#0E1424;      /* dark gray-blue */
+  --panel: rgba(255,255,255,0.06);
+  --panel2: rgba(255,255,255,0.09);
+  --stroke: rgba(255,255,255,0.12);
+
+  --text:#EAF0FF;
+  --muted:#9AA7C7;
+
+  --blue:#2F7BFF;
+  --blue2:#00D1FF;
+
+  --good:#2EE59D;
+  --warn:#FFB020;
+  --bad:#FF4D6D;
+
+  --shadow: 0 18px 45px rgba(0,0,0,.45);
+  --shadow2: 0 10px 30px rgba(0,0,0,.35);
+}
+
+html, body{ height:100%; }
+
+/* --- NO WHITE BACKGROUND ANYWHERE --- */
+body{
+  background:
+    radial-gradient(1200px 800px at 12% 18%, rgba(47,123,255,0.22), transparent 55%),
+    radial-gradient(1000px 700px at 85% 22%, rgba(0,209,255,0.16), transparent 60%),
+    radial-gradient(900px 700px at 70% 90%, rgba(47,123,255,0.10), transparent 60%),
+    linear-gradient(180deg, var(--bg0), var(--bg1)) !important;
+
+  color: var(--text) !important;
+}
+
+/* Kill bootstrap whites */
+.bg-white, .bg-light, .table-light{
+  background: transparent !important;
+}
+
+/* All containers transparent */
+.container, .container-fluid{
+  background: transparent !important;
+}
+
+/* Muted text */
+.text-muted{ color: var(--muted) !important; }
+
+/* ======================
+   WOW Animations
+====================== */
+.fade-in{ animation: fadeInUp .55s ease both; }
+@keyframes fadeInUp{
+  from{ opacity:0; transform: translateY(10px); }
+  to{ opacity:1; transform: translateY(0); }
+}
+
+/* ======================
+   Navbar (Glass Dark)
+====================== */
+.navbar{
+  background: rgba(7,10,18,0.75) !important;
+  border-bottom: 1px solid var(--stroke);
+  backdrop-filter: blur(12px);
+}
+.navbar .navbar-brand{
+  color: var(--text) !important;
+  font-weight: 800;
+  letter-spacing: .4px;
+}
+.navbar .nav-link{
+  color: var(--muted) !important;
+  transition: color .2s ease, transform .2s ease;
+}
+.navbar .nav-link:hover{
+  color: var(--text) !important;
+  transform: translateY(-1px);
+}
+
+/* ======================
+   Cards (Glass + Shine)
+====================== */
+.card{
+  background: var(--panel) !important;
+  border: 1px solid var(--stroke) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--shadow) !important;
+  backdrop-filter: blur(12px);
+  position: relative;
+  overflow: hidden;
+  animation: popIn .6s ease both;
+}
+@keyframes popIn{
+  from{ opacity:0; transform: translateY(10px) scale(.985); }
+  to{ opacity:1; transform: translateY(0) scale(1); }
+}
+
+/* shine layer */
+.card::before{
+  content:"";
+  position:absolute;
+  inset:-1px;
+  background:
+    radial-gradient(650px 260px at 20% 0%, rgba(0,209,255,0.12), transparent 60%),
+    radial-gradient(520px 240px at 80% 10%, rgba(47,123,255,0.12), transparent 55%);
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events:none;
+}
+.card:hover::before{ opacity: 1; }
+.card:hover{
+  transform: translateY(-3px);
+  transition: transform .18s ease, box-shadow .18s ease;
+  box-shadow: 0 26px 70px rgba(0,0,0,.55) !important;
+}
+
+/* ======================
+   Buttons (Blue Glow)
+====================== */
+.btn{
+  border-radius: 14px !important;
+  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.btn:hover{
+  transform: translateY(-1px);
+  box-shadow: 0 16px 35px rgba(0,0,0,0.45);
+  filter: brightness(1.06);
+}
+
+.btn-success{
+  background: linear-gradient(135deg, var(--blue), var(--blue2)) !important;
+  border: none !important;
+  box-shadow: 0 10px 25px rgba(47,123,255,.25);
+}
+
+/* ======================
+   Forms (Dark Inputs)
+====================== */
+.form-control{
+  background: rgba(255,255,255,0.06) !important;
+  border: 1px solid var(--stroke) !important;
+  color: var(--text) !important;
+  border-radius: 14px !important;
+}
+.form-control::placeholder{ color: rgba(154,167,199,0.7) !important; }
+.form-control:focus{
+  border-color: rgba(47,123,255,0.55) !important;
+  box-shadow: 0 0 0 .25rem rgba(47,123,255,0.14) !important;
+}
+
+/* ======================
+   Tables (Dark)
+====================== */
+.table{
+  color: var(--text) !important;
+}
+.table thead th{
+  background: rgba(255,255,255,0.06) !important;
+  color: var(--text) !important;
+  border-color: var(--stroke) !important;
+}
+.table td, .table th{
+  border-color: var(--stroke) !important;
+}
+.table-hover tbody tr:hover{
+  background: rgba(47,123,255,0.08) !important;
+}
+
+/* Fix bootstrap table-info (remove light blue/white look) */
+.table-info{
+  background: rgba(47,123,255,0.16) !important;
+  color: var(--text) !important;
+}
+
+/* ======================
+   Badges
+====================== */
+.badge-good{
+  background: rgba(46,229,157,0.16);
+  color: #C7F8E5;
+  padding: .45rem .75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(46,229,157,0.22);
+}
+.badge-warn{
+  background: rgba(255,176,32,0.16);
+  color: #FFE6B6;
+  padding: .45rem .75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,176,32,0.22);
+}
+.badge-bad{
+  background: rgba(255,77,109,0.16);
+  color: #FFD0D9;
+  padding: .45rem .75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,77,109,0.22);
+}
+
+/* Charts appear smoothly */
+canvas{ animation: fadeInUp .55s ease both; }
+
+/* Footer */
+footer{
+  background: rgba(7,10,18,0.72) !important;
+  border-top: 1px solid var(--stroke);
+  color: var(--muted) !important;
+  backdrop-filter: blur(12px);
+}
+
+/* ONLY card section headings → white */
+.card h5 {
+  color: #ffffff !important;
+}
+
+
+/* ==============================
+   LOGIN + REGISTER TEXT FIX
+   (ONLY WORDS WHITE — NO BG CHANGE)
+================================ */
+
+/* Placeholder text like: Full Name, Email, Password */
+.form-control::placeholder {
+  color: #ffffff !important;
+  opacity: 0.9 !important;
+}
+
+/* Labels if you have them (Email, Password etc) */
+label,
+.form-label {
+  color: #ffffff !important;
+}
+
+/* Small helper texts:
+   "Already have an account", "Don't have an account" */
+small,
+.form-text,
+.text-muted {
+  color: rgba(255,255,255,0.85) !important;
+}
+
+/* Links: Login / Register */
+a {
+  color: #ffffff !important;
+}
+a:hover {
+  color: #00D1FF !important;
+}
+
+
+/* =========================================
+   FIX: Student Report Table (Dark Theme)
+   ========================================= */
+
+/* Whole table background */
+.table {
+  background: transparent !important;
+  color: var(--text) !important;
+}
+
+/* Table header */
+.table thead th {
+  background: linear-gradient(
+    135deg,
+    rgba(47,123,255,0.35),
+    rgba(0,209,255,0.18)
+  ) !important;
+  color: #ffffff !important;
+  border-color: var(--stroke) !important;
+}
+
+/* Table body rows */
+.table tbody tr {
+  background: rgba(255,255,255,0.03) !important;
+  transition: background 0.2s ease;
+}
+
+/* Hover effect */
+.table tbody tr:hover {
+  background: rgba(47,123,255,0.12) !important;
+}
+
+/* Table cells */
+.table td,
+.table th {
+  background: transparent !important;
+  color: #ffffff !important;
+  border-color: var(--stroke) !important;
+}
+
+/* Kill Bootstrap white rows */
+.table-striped > tbody > tr:nth-of-type(odd) {
+  background: rgba(255,255,255,0.04) !important;
+}
+
+/* Weekly activity chips text */
+.table td span {
+  color: #000 !important; /* keep numbers readable inside chips */
+}
+
+
+/* =========================================
+   FIX: Risk Status Badges (Darker + Clear)
+========================================= */
+
+.badge-good{
+  background: rgba(46,229,157,0.35);   /* darker green */
+  color: #0B3D2E;
+  border: 1px solid rgba(46,229,157,0.65);
+  font-weight: 600;
+}
+
+.badge-warn{
+  background: rgba(255,176,32,0.45);   /* darker yellow/orange */
+  color: #4A2C00;
+  border: 1px solid rgba(255,176,32,0.7);
+  font-weight: 600;
+}
+
+.badge-bad{
+  background: rgba(255,77,109,0.45);   /* darker red */
+  color: #4A0E1A;
+  border: 1px solid rgba(255,77,109,0.75);
+  font-weight: 600;
+}
+
+
+/* =========================================
+   FIX: Weekly Activity Chips (Red / Green / Yellow)
+========================================= */
+
+.table td span{
+  font-weight: 700;
+  border-radius: 6px;
+  min-width: 26px;
+  text-align: center;
+}
+
+/* GREEN (High activity) */
+.table td span[style*="green"]{
+  background: #1DB954 !important;
+  color: #000 !important;
+}
+
+/* YELLOW (Medium activity) */
+.table td span[style*="yellow"]{
+  background: #FFD60A !important;
+  color: #000 !important;
+}
+
+/* RED / ORANGE (Low activity) */
+.table td span[style*="orange"],
+.table td span[style*="red"]{
+  background: #FF6B6B !important;
+  color: #000 !important;
+}
